@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brio by Brandigade — Outreach, fully handled</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b0e;
+    --bg-2:#0b1216;
+    --panel:#0e161b;
+    --panel-2:#111f26;
+    --line:#1c2e37;
+    --line-2:#243d48;
+    --ink:#e8f4f5;
+    --ink-dim:#8fa8ae;
+    --ink-faint:#5b7178;
+    --signal:#2ff0c8;      /* live-signal cyan-green */
+    --signal-2:#19c9e6;    /* telephony blue */
+    --amber:#ffb454;       /* connecting / ring state */
+    --violet:#8b7bff;
+    --glow:rgba(47,240,200,.35);
+    --mono:'JetBrains Mono',monospace;
+    --disp:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --maxw:1200px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--signal);color:#04120e}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%}
+
+  /* ---- ambient grid + noise ---- */
+  .ambient{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .ambient .grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 0%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 0%,transparent 75%);
+    opacity:.35;
+  }
+  .ambient .halo{
+    position:absolute;left:50%;top:-260px;transform:translateX(-50%);
+    width:1100px;height:700px;
+    background:radial-gradient(ellipse at center,rgba(47,240,200,.16),transparent 60%);
+    filter:blur(30px);
+  }
+
+  /* ---- nav ---- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(7,11,14,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);margin:0 auto;padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;cursor:pointer}
+  .brand .mark{width:26px;height:26px;flex:none}
+  .brand b{font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .brand span{color:var(--ink-faint);font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+  nav.links{display:flex;gap:4px;align-items:center}
+  nav.links a{
+    font-size:13.5px;color:var(--ink-dim);padding:8px 13px;border-radius:8px;
+    transition:.18s;letter-spacing:.01em;cursor:pointer;
+  }
+  nav.links a:hover{color:var(--ink);background:var(--panel)}
+  nav.links a.active{color:var(--signal)}
+  .nav-cta{
+    font-family:var(--body);font-weight:500;font-size:13.5px;
+    padding:9px 16px;border-radius:9px;cursor:pointer;
+    background:var(--signal);color:#04120e;border:none;
+    transition:.18s;
+  }
+  .nav-cta:hover{box-shadow:0 0 0 3px var(--glow);transform:translateY(-1px)}
+  .burger{display:none;background:none;border:1px solid var(--line-2);border-radius:8px;
+    color:var(--ink);width:38px;height:36px;cursor:pointer;font-size:16px}
+
+  /* ---- layout ---- */
+  main{position:relative;z-index:1}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .page{display:none;animation:fade .5s ease both}
+  .page.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--signal);display:inline-flex;
+    align-items:center;gap:9px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--signal);opacity:.7}
+
+  h1,h2,h3{font-family:var(--disp);letter-spacing:-.02em;line-height:1.04;font-weight:600}
+  h1{font-size:clamp(38px,6.4vw,74px)}
+  h2{font-size:clamp(28px,4vw,44px)}
+  h3{font-size:20px;letter-spacing:-.01em}
+  .lead{font-size:clamp(16px,1.6vw,19px);color:var(--ink-dim);max-width:58ch}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+    font-family:var(--body);font-weight:500;font-size:14.5px;
+    padding:13px 22px;border-radius:11px;transition:.2s;border:none;
+  }
+  .btn.primary{background:var(--signal);color:#04120e}
+  .btn.primary:hover{box-shadow:0 0 0 4px var(--glow);transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+  .btn.ghost:hover{border-color:var(--signal);color:var(--signal)}
+  .btn .arw{transition:.2s}
+  .btn:hover .arw{transform:translateX(3px)}
+
+  /* ---- HERO ---- */
+  .hero{padding:76px 0 40px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .hero h1{margin:20px 0 22px}
+  .hero h1 .hl{
+    background:linear-gradient(100deg,var(--signal),var(--signal-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .lead{margin-bottom:30px}
+  .hero-cta{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:34px}
+  .hero-stats{display:flex;gap:34px;flex-wrap:wrap}
+  .stat .n{font-family:var(--disp);font-size:30px;font-weight:600;color:var(--ink);
+    display:flex;align-items:baseline;gap:2px}
+  .stat .n .u{font-size:17px;color:var(--signal)}
+  .stat .l{font-size:12.5px;color:var(--ink-faint);font-family:var(--mono);letter-spacing:.04em}
+
+  /* ---- live console (hero signature) ---- */
+  .console{
+    background:linear-gradient(160deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line-2);border-radius:18px;overflow:hidden;
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.8),0 0 0 1px rgba(47,240,200,.04) inset;
+    position:relative;
+  }
+  .console::before{content:"";position:absolute;inset:0;border-radius:18px;
+    background:radial-gradient(500px 200px at 80% -10%,rgba(47,240,200,.1),transparent);pointer-events:none}
+  .console-top{
+    display:flex;align-items:center;gap:10px;padding:13px 16px;
+    border-bottom:1px solid var(--line);background:rgba(0,0,0,.2);
+  }
+  .dot{width:10px;height:10px;border-radius:50%}
+  .console-top .live{margin-left:auto;font-family:var(--mono);font-size:11px;
+    color:var(--signal);display:flex;align-items:center;gap:7px;letter-spacing:.08em}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--signal);
+    box-shadow:0 0 0 0 var(--glow);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 9px rgba(47,240,200,0)}100%{box-shadow:0 0 0 0 rgba(47,240,200,0)}}
+  .console-body{padding:20px 20px 22px}
+  .wave-wrap{position:relative;height:118px;margin-bottom:16px}
+  #wave{width:100%;height:100%;display:block}
+  .call-row{
+    display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;
+    border:1px solid var(--line);background:rgba(0,0,0,.22);margin-bottom:9px;
+    font-size:13px;opacity:0;transform:translateY(6px);
+  }
+  .call-row.show{opacity:1;transform:none;transition:.4s}
+  .call-av{width:30px;height:30px;border-radius:8px;flex:none;
+    display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600}
+  .call-meta{flex:1;min-width:0}
+  .call-meta .nm{color:var(--ink);font-weight:500}
+  .call-meta .num{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+  .tag{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:20px;
+    letter-spacing:.03em;white-space:nowrap}
+  .tag.q{background:rgba(47,240,200,.12);color:var(--signal);border:1px solid rgba(47,240,200,.25)}
+  .tag.r{background:rgba(255,180,84,.12);color:var(--amber);border:1px solid rgba(255,180,84,.25)}
+  .tag.h{background:rgba(139,123,255,.12);color:var(--violet);border:1px solid rgba(139,123,255,.25)}
+
+  /* ---- section scaffolding ---- */
+  section.blk{padding:78px 0;position:relative}
+  .sec-head{max-width:64ch;margin-bottom:44px}
+  .sec-head h2{margin:16px 0 14px}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+  .pipe-step{
+    background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px 20px;
+    position:relative;overflow:hidden;transition:.25s;
+  }
+  .pipe-step:hover{border-color:var(--line-2);transform:translateY(-4px)}
+  .pipe-step .ix{font-family:var(--mono);font-size:12px;color:var(--signal);letter-spacing:.1em}
+  .pipe-step h3{margin:14px 0 9px;font-size:18px}
+  .pipe-step p{font-size:13.5px;color:var(--ink-dim)}
+  .pipe-step .icn{width:38px;height:38px;margin-top:16px}
+
+  /* offer cards */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{
+    background:linear-gradient(165deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:16px;padding:28px;position:relative;overflow:hidden;
+    transition:.25s;
+  }
+  .card:hover{border-color:var(--line-2)}
+  .card .glow{position:absolute;width:220px;height:220px;border-radius:50%;
+    filter:blur(60px);opacity:.14;top:-60px;right:-40px}
+  .card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    border:1px solid var(--line-2);margin-bottom:18px;background:rgba(0,0,0,.25)}
+  .card h3{margin-bottom:10px}
+  .card p{color:var(--ink-dim);font-size:14.5px}
+  .card ul{list-style:none;margin-top:16px;display:grid;gap:9px}
+  .card li{font-size:13.5px;color:var(--ink-dim);display:flex;gap:10px;align-items:flex-start}
+  .card li::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--signal);
+    margin-top:8px;flex:none}
+
+  /* stack strip */
+  .stack{display:flex;flex-wrap:wrap;gap:12px}
+  .chip{font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);
+    border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:var(--panel);
+    display:flex;align-items:center;gap:9px}
+  .chip .d{width:7px;height:7px;border-radius:50%;background:var(--signal)}
+
+  /* CTA band */
+  .band{
+    margin:20px 0 0;border-radius:22px;overflow:hidden;position:relative;
+    background:linear-gradient(150deg,#0c1a1e,#0a1418);border:1px solid var(--line-2);
+    padding:56px 44px;text-align:center;
+  }
+  .band::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(700px 300px at 50% -20%,rgba(47,240,200,.14),transparent);pointer-events:none}
+  .band h2{margin-bottom:14px}
+  .band p{color:var(--ink-dim);max-width:52ch;margin:0 auto 26px}
+
+  /* generic two-col */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+
+  /* feature list rows */
+  .frow{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .frow:last-child{border-bottom:none}
+  .frow .fi{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line-2);
+    display:grid;place-items:center;background:var(--panel)}
+  .frow h3{font-size:18px;margin-bottom:6px}
+  .frow p{font-size:14px;color:var(--ink-dim)}
+
+  /* use case grid */
+  .uc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .uc-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;
+    transition:.25s}
+  .uc-item:hover{transform:translateY(-4px);border-color:var(--line-2)}
+  .uc-item .k{font-family:var(--mono);font-size:11px;color:var(--signal);letter-spacing:.08em}
+  .uc-item h3{font-size:17px;margin:12px 0 8px}
+  .uc-item p{font-size:13.5px;color:var(--ink-dim)}
+
+  /* metric ring */
+  .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .ring-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:26px;text-align:center}
+  .ring-card svg{width:120px;height:120px;margin-bottom:8px}
+  .ring-card .rv{font-family:var(--disp);font-size:26px;font-weight:600}
+  .ring-card .rl{font-size:13px;color:var(--ink-dim);margin-top:4px}
+
+  /* pricing */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .price{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;position:relative}
+  .price.feat{border-color:var(--signal);box-shadow:0 0 0 1px rgba(47,240,200,.2),0 30px 60px -30px rgba(47,240,200,.25)}
+  .price .badge{position:absolute;top:-11px;left:30px;background:var(--signal);color:#04120e;
+    font-family:var(--mono);font-size:10.5px;padding:4px 11px;border-radius:20px;letter-spacing:.06em}
+  .price h3{font-size:19px}
+  .price .desc{font-size:13px;color:var(--ink-faint);margin:6px 0 20px;min-height:38px}
+  .price .amt{font-family:var(--disp);font-size:34px;font-weight:600;margin-bottom:4px}
+  .price .amt small{font-size:14px;color:var(--ink-faint);font-weight:400}
+  .price ul{list-style:none;margin:20px 0 24px;display:grid;gap:11px}
+  .price li{font-size:13.5px;color:var(--ink-dim);display:flex;gap:10px}
+  .price li svg{flex:none;margin-top:3px}
+
+  /* FAQ */
+  .faq details{border:1px solid var(--line);border-radius:13px;margin-bottom:12px;
+    background:var(--panel);overflow:hidden}
+  .faq summary{padding:20px 22px;cursor:pointer;font-family:var(--disp);font-weight:500;
+    font-size:16.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .pm{color:var(--signal);font-size:22px;transition:.2s;font-weight:300}
+  .faq details[open] summary .pm{transform:rotate(45deg)}
+  .faq .ans{padding:0 22px 20px;color:var(--ink-dim);font-size:14.5px}
+
+  /* contact form */
+  .form-card{background:linear-gradient(165deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line-2);border-radius:18px;padding:32px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;color:var(--ink-dim);margin-bottom:7px;
+    font-family:var(--mono);letter-spacing:.03em}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--bg-2);border:1px solid var(--line-2);border-radius:10px;
+    padding:12px 14px;color:var(--ink);font-family:var(--body);font-size:14.5px;transition:.18s}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--signal);box-shadow:0 0 0 3px var(--glow)}
+  .field textarea{resize:vertical;min-height:96px}
+  .form-note{font-size:12.5px;color:var(--ink-faint);margin-top:8px}
+  .toast{margin-top:16px;padding:13px 16px;border-radius:11px;font-size:14px;
+    background:rgba(47,240,200,.1);border:1px solid rgba(47,240,200,.3);color:var(--signal);
+    display:none}
+  .toast.show{display:block;animation:fade .3s}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:44px 0 34px;position:relative;z-index:1}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+  .foot-grid h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:14px}
+  .foot-grid a{display:block;color:var(--ink-dim);font-size:13.5px;padding:5px 0;cursor:pointer}
+  .foot-grid a:hover{color:var(--signal)}
+  .foot-bot{max-width:var(--maxw);margin:34px auto 0;padding:20px 24px 0;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-size:12.5px;color:var(--ink-faint);font-family:var(--mono)}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* responsive */
+  @media(max-width:960px){
+    .hero-grid,.two{grid-template-columns:1fr;gap:34px}
+    .pipe{grid-template-columns:repeat(2,1fr)}
+    .cards,.uc,.rings,.price-grid,.foot-grid{grid-template-columns:1fr 1fr}
+    nav.links{display:none}
+    .burger{display:block}
+  }
+  @media(max-width:640px){
+    .cards,.uc,.rings,.price-grid,.foot-grid,.pipe{grid-template-columns:1fr}
+    .hero-stats{gap:22px}
+    .band{padding:40px 22px}
+    nav.links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;
+      background:var(--bg-2);border-bottom:1px solid var(--line);padding:12px 16px;gap:2px}
+    nav.links.open a{padding:12px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;transition-duration:.05ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="ambient"><div class="halo"></div><div class="grid"></div></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand" data-go="home">
+      <svg class="mark" viewBox="0 0 32 32" fill="none">
+        <rect x="1" y="1" width="30" height="30" rx="9" stroke="var(--signal)" stroke-width="1.5" opacity=".5"/>
+        <path d="M8 16h2.5l2-6 3.5 12 3-8 2 2H24" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <b>Brio</b> <span>by Brandigade</span>
+      </div>
+    </div>
+    <nav class="links" id="links">
+      <a data-go="home">Home</a>
+      <a data-go="platform">Platform</a>
+      <a data-go="solution">The Solution</a>
+      <a data-go="usecases">Use Cases</a>
+      <a data-go="pricing">Pricing</a>
+    </nav>
+    <button class="nav-cta" data-go="contact">Book a walkthrough</button>
+    <button class="burger" id="burger">≡</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HOME ============ -->
+<section class="page on" data-page="home">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Cold data → warm conversations</span>
+        <h1>The whole outreach engine, <span class="hl">not just the brain.</span></h1>
+        <p class="lead">Most AI callers hand you a voice and wish you luck. Brio brings the data, the dialer, the telephony, and a human account manager who builds the whole platform around how you actually sell.</p>
+        <div class="hero-cta">
+          <button class="btn primary" data-go="contact">Start a pilot <span class="arw">→</span></button>
+          <button class="btn ghost" data-go="platform">See how it works</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="n">4<span class="u">×</span></div><div class="l">more dials per rep-hour</div></div>
+          <div class="stat"><div class="n">&lt;90<span class="u">s</span></div><div class="l">speed-to-lead on inbound</div></div>
+          <div class="stat"><div class="n">1<span class="u">AM</span></div><div class="l">dedicated per account</div></div>
+        </div>
+      </div>
+
+      <!-- LIVE CONSOLE SIGNATURE -->
+      <div class="console">
+        <div class="console-top">
+          <span class="dot" style="background:#ff5f57"></span>
+          <span class="dot" style="background:#febc2e"></span>
+          <span class="dot" style="background:#28c840"></span>
+          <span class="live"><span class="pulse-dot"></span> LIVE · dialing floor</span>
+        </div>
+        <div class="console-body">
+          <div class="wave-wrap"><canvas id="wave"></canvas></div>
+          <div class="call-row" id="row1">
+            <div class="call-av" style="background:rgba(47,240,200,.12);color:var(--signal)">AI</div>
+            <div class="call-meta"><div class="nm">Agent · qualifying budget</div><div class="num">+1 (415) 555·0<span id="num1">148</span></div></div>
+            <span class="tag q">QUALIFIED</span>
+          </div>
+          <div class="call-row" id="row2">
+            <div class="call-av" style="background:rgba(255,180,84,.12);color:var(--amber)">↻</div>
+            <div class="call-meta"><div class="nm">Ringing · list batch #12</div><div class="num">+1 (206) 555·0<span id="num2">091</span></div></div>
+            <span class="tag r">CONNECTING</span>
+          </div>
+          <div class="call-row" id="row3">
+            <div class="call-av" style="background:rgba(139,123,255,.12);color:var(--violet)">→</div>
+            <div class="call-meta"><div class="nm">Warm handoff · to human SDR</div><div class="num">transcript attached</div></div>
+            <span class="tag h">ROUTED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- pipeline -->
+  <section class="blk">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">The pipeline</span>
+        <h2>One system, from raw list to booked call.</h2>
+        <p class="lead">Every stage is handled inside Brio. You watch it happen; you don't wire it together.</p>
+      </div>
+      <div class="pipe">
+        <div class="pipe-step reveal"><div class="ix">STEP 01</div><h3>Data, sourced</h3><p>Brandigade supplies verified phone numbers and emails, matched to your ideal-customer profile. No list to buy, clean, or babysit.</p>
+          <svg class="icn" viewBox="0 0 40 40" fill="none"><rect x="7" y="9" width="26" height="7" rx="2" stroke="var(--signal)" stroke-width="1.6"/><rect x="7" y="19" width="26" height="7" rx="2" stroke="var(--signal)" stroke-width="1.6" opacity=".6"/><rect x="7" y="29" width="18" height="5" rx="2" stroke="var(--signal)" stroke-width="1.6" opacity=".35"/></svg>
+        </div>
+        <div class="pipe-step reveal"><div class="ix">STEP 02</div><h3>Agent, dialing</h3><p>A voice AI agent works the list over live telephony — asks your qualifying questions, handles objections, skips the dead ends.</p>
+          <svg class="icn" viewBox="0 0 40 40" fill="none"><path d="M11 12c0 10 7 17 17 17l3-4-6-3-2 2c-3-1.5-6-4.5-7.5-7.5l2-2-3-6-3.5 4z" stroke="var(--signal)" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="pipe-step reveal"><div class="ix">STEP 03</div><h3>Leads, scored</h3><p>Every call is transcribed and dispositioned. Interested, callback, bad number — sorted automatically, warm ones flagged.</p>
+          <svg class="icn" viewBox="0 0 40 40" fill="none"><path d="M8 26l6-6 5 4 10-12" stroke="var(--signal)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12" r="2.4" fill="var(--signal)"/></svg>
+        </div>
+        <div class="pipe-step reveal"><div class="ix">STEP 04</div><h3>Handoff, warm</h3><p>Qualified leads land with a human SDR — yours or ours — transcript and context attached. They pick up warm, never cold.</p>
+          <svg class="icn" viewBox="0 0 40 40" fill="none"><circle cx="14" cy="14" r="5" stroke="var(--signal)" stroke-width="1.6"/><circle cx="27" cy="26" r="5" stroke="var(--signal)" stroke-width="1.6" opacity=".6"/><path d="M18 18l5 5" stroke="var(--signal)" stroke-width="1.6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- differentiator -->
+  <section class="blk">
+    <div class="wrap two">
+      <div class="reveal">
+        <span class="eyebrow">Why Brio is different</span>
+        <h2 style="margin:16px 0 18px">Everyone sells you the agent. We run the floor.</h2>
+        <p class="lead" style="margin-bottom:24px">A voice model is one part. An outreach program is data, deliverability, telephony, routing, reporting, and someone accountable for the number. Brio is the whole floor — assembled, staffed, and pointed at your pipeline.</p>
+        <button class="btn ghost" data-go="solution">What's included →</button>
+      </div>
+      <div class="reveal">
+        <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="var(--signal)" stroke-width="1.7" stroke-linecap="round"/></svg></div><div><h3>You bring the offer</h3><p>Tell us who you sell to and what "qualified" means. That's the input.</p></div></div>
+        <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="var(--signal)" stroke-width="1.7"/><path d="M12 8v4l3 2" stroke="var(--signal)" stroke-width="1.7" stroke-linecap="round"/></svg></div><div><h3>We bring everything else</h3><p>Data, dialer, telephony, scripting, and reporting — configured, not shipped as a toolkit.</p></div></div>
+        <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V7l7-4z" stroke="var(--signal)" stroke-width="1.7" stroke-linejoin="round"/></svg></div><div><h3>A human owns the result</h3><p>Your account manager reads the transcripts, tunes the script, and reports on what's landing.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="blk"><div class="wrap"><div class="band reveal">
+    <span class="eyebrow" style="justify-content:center">Pilot in two weeks</span>
+    <h2 style="margin-top:14px">Point us at a list. Watch it turn warm.</h2>
+    <p>Run a scoped pilot on a real segment of your market. You'll see live calls, real dispositions, and booked conversations before you commit to anything bigger.</p>
+    <button class="btn primary" data-go="contact">Book a walkthrough <span class="arw">→</span></button>
+  </div></div></section>
+</section>
+
+<!-- ============ PLATFORM ============ -->
+<section class="page" data-page="platform">
+  <div class="wrap hero" style="padding-bottom:20px">
+    <span class="eyebrow">The platform</span>
+    <h1 style="margin:18px 0 20px;max-width:16ch">A control panel for a live dialing floor.</h1>
+    <p class="lead">Brio wraps a voice-AI calling engine and business telephony into one operated surface. You set the intent; the system runs the calls, sorts the outcomes, and shows you the floor in real time.</p>
+  </div>
+
+  <section class="blk" style="padding-top:30px"><div class="wrap">
+    <div class="rings">
+      <div class="ring-card reveal"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--line-2)" stroke-width="9" fill="none"/><circle class="ringc" cx="60" cy="60" r="50" stroke="var(--signal)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="78" transform="rotate(-90 60 60)"/></svg><div class="rv">75%</div><div class="rl">of dial-hours automated</div></div>
+      <div class="ring-card reveal"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--line-2)" stroke-width="9" fill="none"/><circle class="ringc" cx="60" cy="60" r="50" stroke="var(--signal-2)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="126" transform="rotate(-90 60 60)"/></svg><div class="rv">60%</div><div class="rl">lower cost per qualified lead</div></div>
+      <div class="ring-card reveal"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--line-2)" stroke-width="9" fill="none"/><circle class="ringc" cx="60" cy="60" r="50" stroke="var(--amber)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="47" transform="rotate(-90 60 60)"/></svg><div class="rv">85%</div><div class="rl">list coverage in first pass</div></div>
+    </div>
+  </div></section>
+
+  <section class="blk" style="padding-top:20px"><div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">What's under the panel</span><h2>Built on a real telephony stack.</h2></div>
+    <div class="cards">
+      <div class="card reveal"><div class="glow" style="background:var(--signal)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 5c0 9 5 14 14 14l2-3-5-2-1.5 1.5c-2.5-1-4.5-3-5.5-5.5L11 8.5 9 3.5 5 5z" stroke="var(--signal)" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+        <h3>Voice-AI dialing engine</h3><p>Natural, low-latency conversations that follow your script and adapt to the person on the line.</p>
+        <ul><li>Objection handling and branching flows</li><li>Voicemail and gatekeeper detection</li><li>Configurable calling windows and caller ID</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--signal-2)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="var(--signal-2)" stroke-width="1.6"/><path d="M8 12h8M12 8v8" stroke="var(--signal-2)" stroke-width="1.6"/></svg></div>
+        <h3>Carrier-grade telephony</h3><p>Numbers, routing, and connectivity handled for you — no PBX to stand up, no carrier contract to chase.</p>
+        <ul><li>Local presence dialing</li><li>Call recording and transcription</li><li>Scalable concurrency for high-volume batches</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--violet)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 18l5-5 4 3 7-9" stroke="var(--violet)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Live disposition & scoring</h3><p>Every outcome classified as it happens. Warm leads surface instantly; the rest sort themselves.</p>
+        <ul><li>Automatic qualification tagging</li><li>Real-time floor view</li><li>Exports to your CRM of choice</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--amber)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="4" stroke="var(--amber)" stroke-width="1.6"/><circle cx="17" cy="16" r="4" stroke="var(--amber)" stroke-width="1.6" opacity=".7"/><path d="M12 12l3 2" stroke="var(--amber)" stroke-width="1.6"/></svg></div>
+        <h3>Warm handoff routing</h3><p>Qualified conversations route to a human — with the full transcript and captured fields attached.</p>
+        <ul><li>Route to your reps or our SDRs</li><li>Callback scheduling</li><li>Context travels with the lead</li></ul>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">The stack we operate</span><h2>Proven components, one accountable operator.</h2></div>
+    <div class="stack reveal">
+      <span class="chip"><span class="d"></span>Voice AI calling engine</span>
+      <span class="chip"><span class="d"></span>Business telephony / Twilio</span>
+      <span class="chip"><span class="d"></span>Verified B2B data</span>
+      <span class="chip"><span class="d"></span>Real-time transcription</span>
+      <span class="chip"><span class="d"></span>Disposition & scoring</span>
+      <span class="chip"><span class="d"></span>CRM sync</span>
+      <span class="chip"><span class="d"></span>Human SDR desk</span>
+      <span class="chip"><span class="d"></span>Dedicated account manager</span>
+    </div>
+  </div></section>
+</section>
+
+<!-- ============ SOLUTION ============ -->
+<section class="page" data-page="solution">
+  <div class="wrap hero" style="padding-bottom:20px">
+    <span class="eyebrow">The full solution</span>
+    <h1 style="margin:18px 0 20px;max-width:18ch">Four things every outreach program needs. All four, from us.</h1>
+    <p class="lead">Buy a voice agent alone and you still own the hardest parts — the data, the phone system, and the accountability. Brio closes all of it.</p>
+  </div>
+
+  <section class="blk" style="padding-top:30px"><div class="wrap">
+    <div class="cards">
+      <div class="card reveal"><div class="glow" style="background:var(--signal)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="4" rx="1.5" stroke="var(--signal)" stroke-width="1.6"/><rect x="4" y="11" width="16" height="4" rx="1.5" stroke="var(--signal)" stroke-width="1.6" opacity=".65"/><rect x="4" y="17" width="10" height="3" rx="1.5" stroke="var(--signal)" stroke-width="1.6" opacity=".4"/></svg></div>
+        <h3>01 · The data</h3><p>Cold prospect data is our input, not your homework. Brandigade sources verified numbers and emails matched to your target market.</p>
+        <ul><li>ICP-matched contact lists</li><li>Phone and email, verified</li><li>Refreshed and de-duplicated per campaign</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--signal-2)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 5c0 9 5 14 14 14l2-3-5-2-1.5 1.5c-2.5-1-4.5-3-5.5-5.5L11 8.5 9 3.5 5 5z" stroke="var(--signal-2)" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+        <h3>02 · The dialing agent</h3><p>A voice AI agent wired directly into live telephony — placing real calls, holding real conversations, at a volume no human floor can match.</p>
+        <ul><li>Connected to carrier-grade telephony</li><li>Runs your script, your qualification logic</li><li>Scales concurrency up for big batches</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--amber)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="4" stroke="var(--amber)" stroke-width="1.6"/><path d="M5 20c0-4 3.5-6 7-6s7 2 7 6" stroke="var(--amber)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <h3>03 · The account manager</h3><p>A dedicated human who learns your workflow, shapes the platform around it, and stays accountable for what the floor produces.</p>
+        <ul><li>Understands your sales motion end to end</li><li>Tunes scripts from real call transcripts</li><li>One point of contact, one owner of the number</li></ul>
+      </div>
+      <div class="card reveal"><div class="glow" style="background:var(--violet)"></div>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0116 0" stroke="var(--violet)" stroke-width="1.6" stroke-linecap="round"/><path d="M8 12v5M12 12v5M16 12v5" stroke="var(--violet)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <h3>04 · The platform, tailored</h3><p>Not a template you configure alone. Your AM builds the whole platform to how you actually work — flows, routing, reporting, and all.</p>
+        <ul><li>Custom qualification and routing rules</li><li>Reporting shaped to your metrics</li><li>Integrations into your existing stack</li></ul>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap two">
+    <div class="reveal">
+      <span class="eyebrow">The contrast</span>
+      <h2 style="margin:16px 0 20px">DIY tool vs. operated solution.</h2>
+      <p class="lead">The gap between "we gave you software" and "we run this for you" is where most outreach programs quietly die. Brio lives on the right side of it.</p>
+    </div>
+    <div class="reveal">
+      <div class="frow"><div class="fi" style="border-color:rgba(255,95,87,.4)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7L7 17" stroke="#ff7a72" stroke-width="1.8" stroke-linecap="round"/></svg></div><div><h3>A tool leaves you the work</h3><p>Buy the data here, the dialer there, wire up telephony, write the scripts, read the transcripts. The integration tax is yours.</p></div></div>
+      <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-9" stroke="var(--signal)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>A solution delivers the outcome</h3><p>One team brings every piece, assembles it around your motion, and hands you booked conversations. You own the strategy; we own the floor.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap"><div class="band reveal">
+    <h2>Your outreach, fully staffed and fully run.</h2>
+    <p>Bring the offer and the definition of a good lead. We'll bring the rest of the building.</p>
+    <button class="btn primary" data-go="contact">Talk to us <span class="arw">→</span></button>
+  </div></div></section>
+</section>
+
+<!-- ============ USE CASES ============ -->
+<section class="page" data-page="usecases">
+  <div class="wrap hero" style="padding-bottom:10px">
+    <span class="eyebrow">Where Brio runs</span>
+    <h1 style="margin:18px 0 20px;max-width:16ch">Any motion that starts with a phone ringing.</h1>
+    <p class="lead">Outbound qualification, list reactivation, speed-to-lead callbacks — anywhere volume and consistency beat a stretched human floor.</p>
+  </div>
+
+  <section class="blk" style="padding-top:30px"><div class="wrap">
+    <div class="uc">
+      <div class="uc-item reveal"><div class="k">OUTBOUND</div><h3>Cold-list qualification</h3><p>Work a fresh list at volume, ask the qualifying questions, and pass only the warm ones to a human. Your SDRs stop dialing dead numbers.</p></div>
+      <div class="uc-item reveal"><div class="k">REACTIVATION</div><h3>Stale-list cleanup</h3><p>Run large aged or purchased lists to strip bad numbers and surface who's still in-market — cheap, fast, and no human hours burned.</p></div>
+      <div class="uc-item reveal"><div class="k">INBOUND</div><h3>Speed-to-lead callback</h3><p>A form fill gets a call back in under 90 seconds, not whenever a rep clears their queue. Intent is highest in the first minute.</p></div>
+      <div class="uc-item reveal"><div class="k">VERTICAL</div><h3>Debt relief & financial</h3><p>Qualify borrowers against program criteria before a licensed agent ever picks up. Same platform, a script tuned to the vertical.</p></div>
+      <div class="uc-item reveal"><div class="k">VERTICAL</div><h3>Home services & solar</h3><p>High-volume consumer outreach with appointment-setting logic, routed straight to the closer's calendar.</p></div>
+      <div class="uc-item reveal"><div class="k">B2B</div><h3>SDR augmentation</h3><p>Front-load the top of your funnel so a lean human team spends its hours only on conversations that already showed intent.</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap two">
+    <div class="reveal">
+      <span class="eyebrow">A day on the floor</span>
+      <h2 style="margin:16px 0 18px">10,000 dials. The right 200 reach a human.</h2>
+      <p class="lead" style="margin-bottom:22px">Brio does the heavy, repetitive top of the funnel at machine scale. By the time a person is involved, the noise is gone — only conversations worth having remain.</p>
+      <button class="btn ghost" data-go="pricing">See what that costs →</button>
+    </div>
+    <div class="reveal">
+      <div class="console">
+        <div class="console-top"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="live"><span class="pulse-dot"></span> funnel · today</span></div>
+        <div class="console-body" style="padding:22px">
+          <div class="funnel-row" data-w="100" style="--c:var(--line-2)"><span>Dialed</span><b>10,000</b></div>
+          <div class="funnel-row" data-w="62" style="--c:var(--signal-2)"><span>Connected</span><b>6,200</b></div>
+          <div class="funnel-row" data-w="28" style="--c:var(--signal)"><span>Engaged</span><b>2,800</b></div>
+          <div class="funnel-row" data-w="9" style="--c:var(--amber)"><span>Qualified</span><b>900</b></div>
+          <div class="funnel-row" data-w="2" style="--c:var(--violet)"><span>Booked</span><b>200</b></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="page" data-page="pricing">
+  <div class="wrap hero" style="padding-bottom:10px">
+    <span class="eyebrow">Engagements</span>
+    <h1 style="margin:18px 0 20px;max-width:15ch">Priced to the floor, not the seat.</h1>
+    <p class="lead">You're not buying software licenses. You're buying an outreach floor that's built, staffed, and run for you. Every engagement starts with a scoped pilot.</p>
+  </div>
+
+  <section class="blk" style="padding-top:30px"><div class="wrap">
+    <div class="price-grid">
+      <div class="price reveal">
+        <h3>Pilot</h3>
+        <div class="desc">Prove it on a real slice of your market.</div>
+        <div class="amt">2 wks <small>/ fixed scope</small></div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>One segment, sourced data included</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Live dialing + transcripts</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Disposition report + booked calls</li>
+        </ul>
+        <button class="btn ghost" style="width:100%;justify-content:center" data-go="contact">Scope a pilot</button>
+      </div>
+      <div class="price feat reveal">
+        <span class="badge">MOST CHOSEN</span>
+        <h3>Managed Floor</h3>
+        <div class="desc">Your always-on outreach engine, fully operated.</div>
+        <div class="amt">Retainer <small>/ monthly</small></div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated account manager</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ongoing data, dialing & telephony</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Human SDR handoff desk</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Platform tailored to your workflow</li>
+        </ul>
+        <button class="btn primary" style="width:100%;justify-content:center" data-go="contact">Build my floor</button>
+      </div>
+      <div class="price reveal">
+        <h3>White-label</h3>
+        <div class="desc">Run Brio under your own brand.</div>
+        <div class="amt">Custom <small>/ partner</small></div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your brand on the control panel</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Multi-client management</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-11" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wholesale telephony & data</li>
+        </ul>
+        <button class="btn ghost" style="width:100%;justify-content:center" data-go="contact">Become a partner</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Questions, answered</span><h2>Before you book a call.</h2></div>
+    <div class="faq reveal">
+      <details><summary>Do we need to supply our own contact lists? <span class="pm">+</span></summary><div class="ans">No. Sourcing cold prospect data — verified phone numbers and emails matched to your ideal customer — is part of the engagement. You define the target market; we bring the list.</div></details>
+      <details><summary>What telephony do we need to set up? <span class="pm">+</span></summary><div class="ans">None. Carrier-grade telephony, numbers, and routing are handled inside Brio. There's no PBX to stand up and no carrier contract for you to negotiate.</div></details>
+      <details><summary>Is the account manager a real person? <span class="pm">+</span></summary><div class="ans">Yes — a dedicated human who learns your sales motion, tunes the scripts from real transcripts, and stays accountable for the results. The AI runs the calls; a person runs the account.</div></details>
+      <details><summary>Can qualified leads route to our own reps? <span class="pm">+</span></summary><div class="ans">Absolutely. Warm handoffs can route to your team with the full transcript attached, or to our SDR desk if you'd rather we close the loop. Your workflow decides.</div></details>
+      <details><summary>How fast can we start? <span class="pm">+</span></summary><div class="ans">A scoped pilot typically stands up in about two weeks — data sourced, agent scripted, and live calls running on a real segment of your market.</div></details>
+    </div>
+  </div></section>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="page" data-page="contact">
+  <div class="wrap hero" style="padding-bottom:20px">
+    <div class="two" style="align-items:start">
+      <div>
+        <span class="eyebrow">Book a walkthrough</span>
+        <h1 style="margin:18px 0 20px;font-size:clamp(34px,5vw,56px)">Let's point Brio at your pipeline.</h1>
+        <p class="lead" style="margin-bottom:28px">Tell us who you sell to and what a good lead looks like. We'll show you a live floor working a slice of your market — real calls, real dispositions.</p>
+        <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 8l8 5 8-5" stroke="var(--signal)" stroke-width="1.6" stroke-linecap="round"/><rect x="4" y="6" width="16" height="12" rx="2" stroke="var(--signal)" stroke-width="1.6"/></svg></div><div><h3>hello@brandigade.com</h3><p>We reply within one business day.</p></div></div>
+        <div class="frow"><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="var(--signal)" stroke-width="1.6"/><path d="M12 8v4l3 2" stroke="var(--signal)" stroke-width="1.6" stroke-linecap="round"/></svg></div><div><h3>Two-week pilots</h3><p>See it work before committing to a retainer.</p></div></div>
+      </div>
+      <div class="form-card reveal">
+        <div class="field"><label>Your name</label><input id="f-name" placeholder="Jane Rivera" /></div>
+        <div class="field"><label>Work email</label><input id="f-email" placeholder="jane@company.com" /></div>
+        <div class="field"><label>Company</label><input placeholder="Company Inc." /></div>
+        <div class="field"><label>What are you selling, and to whom?</label><textarea placeholder="We sell X to Y. A qualified lead for us is someone who..."></textarea></div>
+        <div class="field"><label>Engagement</label><select><option>Scoped pilot</option><option>Managed floor</option><option>White-label partnership</option><option>Just exploring</option></select></div>
+        <button class="btn primary" style="width:100%;justify-content:center" id="submitBtn">Request my walkthrough <span class="arw">→</span></button>
+        <div class="form-note">No spam. One human reads this and replies personally.</div>
+        <div class="toast" id="toast">Got it — your walkthrough request is in. We'll reach out within one business day.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" data-go="home" style="margin-bottom:14px">
+          <svg class="mark" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" stroke="var(--signal)" stroke-width="1.5" opacity=".5"/><path d="M8 16h2.5l2-6 3.5 12 3-8 2 2H24" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><b>Brio</b> <span>by Brandigade</span></div>
+        </div>
+        <p style="color:var(--ink-faint);font-size:13.5px;max-width:34ch">The whole outreach engine — data, dialer, telephony, and a human who owns the result.</p>
+      </div>
+      <div><h4>Product</h4><a data-go="platform">Platform</a><a data-go="solution">The Solution</a><a data-go="usecases">Use Cases</a><a data-go="pricing">Pricing</a></div>
+      <div><h4>Company</h4><a data-go="contact">Contact</a><a data-go="home">Home</a><a>About Brandigade</a><a>Careers</a></div>
+      <div><h4>Get started</h4><a data-go="contact">Book a walkthrough</a><a data-go="pricing">Scope a pilot</a><a data-go="contact">Become a partner</a></div>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 Brandigade. All rights reserved.</span>
+    <span>Karachi · North America · EMEA</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- routing ---------- */
+const pages=[...document.querySelectorAll('.page')];
+const links=[...document.querySelectorAll('nav.links a')];
+function go(name){
+  pages.forEach(p=>p.classList.toggle('on',p.dataset.page===name));
+  links.forEach(a=>a.classList.toggle('active',a.dataset.go===name));
+  window.scrollTo({top:0,behavior:'instant'});
+  document.getElementById('links').classList.remove('open');
+  requestAnimationFrame(runReveal);
+  if(name==='usecases')animateFunnel();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go]');
+  if(t){e.preventDefault();go(t.dataset.go);}
+});
+document.getElementById('burger').onclick=()=>document.getElementById('links').classList.toggle('open');
+
+/* ---------- scroll reveal ---------- */
+const io=new IntersectionObserver((es)=>{
+  es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+},{threshold:.15});
+function runReveal(){document.querySelectorAll('.page.on .reveal:not(.in)').forEach(el=>io.observe(el));}
+runReveal();
+
+/* ---------- live waveform (hero console) ---------- */
+const cv=document.getElementById('wave');
+if(cv){
+  const ctx=cv.getContext('2d');
+  let W,H,dpr;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  size();addEventListener('resize',size);
+  const bars=64;const seed=Array.from({length:bars},(_,i)=>Math.random()*6.28);
+  let t=0;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const mid=H/2, bw=W/bars;
+    // baseline
+    ctx.strokeStyle='rgba(47,240,200,.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();
+    for(let i=0;i<bars;i++){
+      const env=Math.sin((i/bars)*Math.PI); // taper edges
+      const amp=(Math.sin(t*2.2+seed[i])*.5+.5)*(Math.sin(t*1.3+i*.4)*.5+.5);
+      const h=4+amp*env*(H*.42);
+      const x=i*bw+bw*.5;
+      const g=ctx.createLinearGradient(0,mid-h,0,mid+h);
+      g.addColorStop(0,'rgba(25,201,230,.9)');g.addColorStop(.5,'rgba(47,240,200,1)');g.addColorStop(1,'rgba(25,201,230,.9)');
+      ctx.strokeStyle=g;ctx.lineWidth=Math.max(2,bw*.42);ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x,mid-h);ctx.lineTo(x,mid+h);ctx.stroke();
+    }
+    // sweeping read head
+    const hx=((t*.14)%1)*W;
+    ctx.fillStyle='rgba(47,240,200,.08)';ctx.fillRect(0,0,hx,H);
+    ctx.strokeStyle='rgba(47,240,200,.5)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(hx,0);ctx.lineTo(hx,H);ctx.stroke();
+    if(!reduce){t+=0.03;requestAnimationFrame(draw);}
+  }
+  if(reduce){t=1;draw();}else draw();
+}
+
+/* ---------- rolling phone digits + row reveal ---------- */
+function rollNum(id){const el=document.getElementById(id);if(!el)return;
+  setInterval(()=>{el.textContent=String(Math.floor(Math.random()*900)+100);},1900+Math.random()*800);}
+['num1','num2'].forEach(rollNum);
+['row1','row2','row3'].forEach((id,i)=>setTimeout(()=>document.getElementById(id)?.classList.add('show'),400+i*260));
+
+/* ---------- funnel bars (use cases) ---------- */
+let funnelDone=false;
+function animateFunnel(){
+  document.querySelectorAll('.funnel-row').forEach((r,i)=>{
+    const w=r.dataset.w;
+    r.style.setProperty('--fill','0%');
+    setTimeout(()=>r.style.setProperty('--fill',w+'%'),120*i+80);
+  });
+}
+
+/* ---------- contact form ---------- */
+document.getElementById('submitBtn')?.addEventListener('click',()=>{
+  const n=document.getElementById('f-name').value.trim();
+  const e=document.getElementById('f-email').value.trim();
+  const toast=document.getElementById('toast');
+  if(!e||!e.includes('@')){toast.style.background='rgba(255,95,87,.1)';toast.style.borderColor='rgba(255,95,87,.4)';toast.style.color='#ff8a82';toast.textContent='Add a valid work email so we can reach you.';toast.classList.add('show');return;}
+  toast.style.background='rgba(47,240,200,.1)';toast.style.borderColor='rgba(47,240,200,.3)';toast.style.color='var(--signal)';
+  toast.textContent=(n?n.split(' ')[0]+', ':'')+'your walkthrough request is in. We\'ll reach out within one business day.';
+  toast.classList.add('show');
+});
+</script>
+
+<style>
+/* funnel bar styling (kept here to sit after markup) */
+.funnel-row{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:13px;position:relative}
+.funnel-row span{width:82px;color:var(--ink-dim);flex:none;font-family:var(--mono);font-size:11.5px}
+.funnel-row b{margin-left:auto;font-family:var(--disp);font-size:15px;color:var(--ink);z-index:1}
+.funnel-row::after{content:"";position:absolute;left:94px;right:64px;height:8px;border-radius:5px;
+  background:var(--c);width:var(--fill,0%);max-width:calc(100% - 158px);
+  transition:width 1s cubic-bezier(.2,.7,.2,1);opacity:.85}
+</style>
+</body>
+</html>
